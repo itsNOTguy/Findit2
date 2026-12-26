@@ -92,11 +92,15 @@ function turned(e) {
   point();
 }
 async function compass() {
+  const say = t => { if (heading === undefined) document.getElementById('facing').textContent = t; };
   try {
-    if (window.DeviceOrientationEvent?.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return;
-  } catch { return; }
+    if (window.DeviceOrientationEvent?.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return say('Motion access was refused. Close the app fully, reopen it and allow access.');
+  } catch { return say('Tap "Show my location" to allow the compass.'); }
+  if (!window.DeviceOrientationEvent) return say('This browser has no compass support.');
+  say('Waiting for the compass…');
   addEventListener('deviceorientationabsolute', turned);
   addEventListener('deviceorientation', turned);
+  setTimeout(() => say('No compass reading. This device or browser is not sending one.'), 3000);
 }
 function drop(at) {
   if (line) { line.remove(); line = null; }
